@@ -444,7 +444,7 @@
     .close-modal { font-size: 1.5rem; cursor: pointer; }
     .countdown-timer { font-family: monospace; font-size: 0.9rem; font-weight: bold; color: #E74C3C; }
     
-    .methods-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 15px 0; }
+    .methods-grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 15px 0; }
     .method-card-item { text-align: center; background: var(--surface); padding: 15px; border-radius: 24px; cursor: pointer; border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform 0.2s; }
     .method-card-item:active { transform: scale(0.96); }
     .method-card-item img { width: 70px; height: 70px; object-fit: contain; border-radius: 16px; margin-bottom: 5px; }
@@ -465,6 +465,20 @@
     .withdraw-form-group { margin-bottom: 18px; }
     .withdraw-form-group label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.85rem; }
     .withdraw-form-group input { width: 100%; padding: 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); font-family: inherit; font-size: 1rem; }
+    
+    .device-blocked-message {
+      background: #FEF2F2;
+      border: 2px solid #EF4444;
+      border-radius: 24px;
+      padding: 30px 20px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .device-blocked-message i {
+      font-size: 3rem;
+      color: #EF4444;
+      margin-bottom: 16px;
+    }
     
     @media (max-width: 480px) {
       .ad-platform-tab { padding: 8px 14px; font-size: 0.75rem; }
@@ -559,10 +573,6 @@
   <div class="modal-container" id="global-popup-body"></div>
 </div>
 
-<div id="bonusTaskPopupModal" class="modal-overlay">
-  <div class="modal-container" id="bonusTaskPopupBody"></div>
-</div>
-
 <script>
 (function(){
   let tg = window.Telegram?.WebApp;
@@ -575,6 +585,7 @@
   let adCounts = { monetag: 0, gigapub: 0, adsgram: 0, adexium: 0 };
   let breakEnds = { monetag: 0, gigapub: 0, adsgram: 0, adexium: 0 };
   let adLocks = { monetag: false, gigapub: false, adsgram: false, adexium: false };
+  let adStartTime = {};
   let selectedAdPlatform = 'monetag';
   
   // Helper functions
@@ -642,7 +653,13 @@
     let commission = (earnedAmount * percent) / 100;
     if(commission <= 0) return;
     await db.ref(`users/${referrerId}/earningWallet`).transaction(v => (v||0) + commission);
-    await addHistory('Referral Commission', `Commission from ${user.firstName}`, commission, 'Completed');
+    await db.ref(`users/${referrerId}/history`).push({
+        type: 'Referral Commission', 
+        name: `Commission from ${user.firstName}`, 
+        reward: commission, 
+        status: 'Completed',
+        timestamp: firebase.database.ServerValue.TIMESTAMP
+    });
     await sendAdminNotification(`💰 Referral Commission\n👤 From: ${user.firstName}\n🎁 Earned: ${earnedAmount} Coins\n📈 Commission: ${commission} Coins`);
   }
 
@@ -656,7 +673,7 @@
     return null;
   }
 
-  // ========== AD SYSTEM ==========
+  // ========== FIXED AD SYSTEM (NO POPUP, TIMER VALIDATION) ==========
   let monetagLoaded = false;
   let gigapubLoaded = false;
   
@@ -703,16 +720,6 @@
       await window.showGiga();
       return true;
     }
-    return false;
-  }
-  
-  async function runAdsgramAd() {
-    showAlert("Adsgram.ai ad would play here. Integration pending.");
-    return false;
-  }
-  
-  async function runAdexiumAd() {
-    showAlert("Adexium ad would play here. Integration pending.");
     return false;
   }
   
@@ -805,7 +812,7 @@
     const config = platformConfigs[selectedAdPlatform] || platformConfigs.monetag;
     const watched = userState[`${selectedAdPlatform}AdCount`] || 0;
     const limit = config.dailyLimit;
-    const progress = (watched / limit) * 100;
+    const progress = Math.min((watched / limit) * 100, 100);
     
     const breakEnd = breakEnds[selectedAdPlatform] || 0;
     const adCount = adCounts[selectedAdPlatform] || 0;
@@ -866,27 +873,31 @@
         reward: parseFloat(appConfig.monetagReward) || 10,
         dailyLimit: parseInt(appConfig.monetagDailyLimit) || 25,
         breakAfter: parseInt(appConfig.monetagBreakAfter) || 5,
-        breakDuration: parseInt(appConfig.monetagBreakDuration) || 300
+        breakDuration: parseInt(appConfig.monetagBreakDuration) || 300,
+        taskTime: 15
       },
       gigapub: {
         reward: parseFloat(appConfig.gigapubReward) || 10,
         dailyLimit: parseInt(appConfig.gigapubDailyLimit) || 25,
         breakAfter: parseInt(appConfig.gigapubBreakAfter) || 5,
-        breakDuration: parseInt(appConfig.gigapubBreakDuration) || 300
+        breakDuration: parseInt(appConfig.gigapubBreakDuration) || 300,
+        taskTime: 15
       },
       adsgram: {
         reward: parseFloat(appConfig.adsgramReward) || 10,
         dailyLimit: parseInt(appConfig.adsgramDailyLimit) || 25,
         breakAfter: parseInt(appConfig.adsgramBreakAfter) || 5,
-        breakDuration: parseInt(appConfig.adsgramBreakDuration) || 300
+        breakDuration: parseInt(appConfig.adsgramBreakDuration) || 300,
+        taskTime: 15
       },
       adexium: {
         reward: parseFloat(appConfig.adexiumReward) || 10,
         dailyLimit: parseInt(appConfig.adexiumDailyLimit) || 25,
         breakAfter: parseInt(appConfig.adexiumBreakAfter) || 5,
-        breakDuration: parseInt(appConfig.adexiumBreakDuration) || 300
+        breakDuration: parseInt(appConfig.adexiumBreakDuration) || 300,
+        taskTime: 15
       }
-    }[platform] || { reward: 10, dailyLimit: 25, breakAfter: 5, breakDuration: 300 };
+    }[platform] || { reward: 10, dailyLimit: 25, breakAfter: 5, breakDuration: 300, taskTime: 15 };
     
     const watched = userState[`${platform}AdCount`] || 0;
     if (watched >= config.dailyLimit) {
@@ -895,82 +906,71 @@
     }
     
     adLocks[platform] = true;
+    adStartTime[platform] = Date.now();
     
-    const popupMsg = appConfig.adsPopupMessage || "এড দেখার পরে ১৫ সেকেন্ড অপেক্ষা করুন, অন্যথায় পেমেন্ট পাবেন না।";
-    document.getElementById('global-popup-body').innerHTML = `
-      <div style="text-align:center">
-        <h3>⚠️ Attention</h3>
-        <p>${popupMsg}</p>
-        <button id="adConfirmBtn" class="action-btn">OK, Watch Ad</button>
-      </div>
-    `;
-    showModal('global-popup');
+    let success = false;
     
-    document.getElementById('adConfirmBtn').onclick = async () => {
-      hideModal('global-popup');
+    try {
+      if (platform === 'monetag') success = await runMonetagAd();
+      else if (platform === 'gigapub') success = await runGigapubAd();
+      else if (platform === 'adsgram') {
+        showAlert("Adsgram.ai ad would play here.");
+        success = true;
+      }
+      else if (platform === 'adexium') {
+        showAlert("Adexium ad would play here.");
+        success = true;
+      }
+    } catch(e) {
+      console.warn(`${platform} ad failed`, e);
+    }
+    
+    const timeSpent = (Date.now() - adStartTime[platform]) / 1000;
+    const requiredTime = config.taskTime;
+    
+    if (success && timeSpent >= requiredTime) {
+      const reward = config.reward;
       
-      showModal('global-popup');
-      document.getElementById('global-popup-body').innerHTML = `
-        <div style="text-align:center">
-          <div class="spinner"></div>
-          <p>Loading ${platform} advertisement...</p>
-        </div>
-      `;
+      userState.earningWallet = (userState.earningWallet || 0) + reward;
+      userState[`${platform}AdCount`] = (userState[`${platform}AdCount`] || 0) + 1;
+      userState.dailyAdCount = (userState.dailyAdCount || 0) + 1;
+      userState.lifetimeAdCount = (userState.lifetimeAdCount || 0) + 1;
+      userState.totalEarned = (userState.totalEarned || 0) + reward;
       
-      let success = false;
-      
-      try {
-        if (platform === 'monetag') success = await runMonetagAd();
-        else if (platform === 'gigapub') success = await runGigapubAd();
-        else if (platform === 'adsgram') success = await runAdsgramAd();
-        else if (platform === 'adexium') success = await runAdexiumAd();
-      } catch(e) {
-        console.warn(`${platform} ad failed`, e);
+      adCounts[platform] = (adCounts[platform] || 0) + 1;
+      if (adCounts[platform] >= config.breakAfter) {
+        breakEnds[platform] = Date.now() + (config.breakDuration * 1000);
       }
       
-      hideModal('global-popup');
+      await db.ref(`users/${tgUser.id}`).update({
+        earningWallet: userState.earningWallet,
+        [`${platform}AdCount`]: userState[`${platform}AdCount`],
+        dailyAdCount: userState.dailyAdCount,
+        lifetimeAdCount: userState.lifetimeAdCount,
+        totalEarned: userState.totalEarned
+      });
       
-      if (success) {
-        const reward = config.reward;
-        
-        userState.earningWallet = (userState.earningWallet || 0) + reward;
-        userState[`${platform}AdCount`] = (userState[`${platform}AdCount`] || 0) + 1;
-        userState.dailyAdCount = (userState.dailyAdCount || 0) + 1;
-        userState.lifetimeAdCount = (userState.lifetimeAdCount || 0) + 1;
-        userState.totalEarned = (userState.totalEarned || 0) + reward;
-        
-        adCounts[platform] = (adCounts[platform] || 0) + 1;
-        if (adCounts[platform] >= config.breakAfter) {
-          breakEnds[platform] = Date.now() + (config.breakDuration * 1000);
-        }
-        
-        await db.ref(`users/${tgUser.id}`).update({
-          earningWallet: userState.earningWallet,
-          [`${platform}AdCount`]: userState[`${platform}AdCount`],
-          dailyAdCount: userState.dailyAdCount,
-          lifetimeAdCount: userState.lifetimeAdCount,
-          totalEarned: userState.totalEarned
-        });
-        
-        const today = new Date().toISOString().slice(0,10);
-        await db.ref(`userEarnings/${tgUser.id}/${today}`).transaction(v => (v || 0) + reward);
-        await addHistory('Watch Ad', `Watched ${platform} Ad`, reward, 'Completed');
-        await processReferralEarnings(tgUser.id, reward, `${platform} Ad`);
-        await sendAdminNotification(`📺 ${platform} Ad Watched\nUser: ${userState.firstName}\nReward: ${reward} Coins`);
-        
-        showAlert(`✅ +${reward} Coins earned!`);
-        
-        renderAll();
-        renderPremiumAdCard();
+      const today = new Date().toISOString().slice(0,10);
+      await db.ref(`userEarnings/${tgUser.id}/${today}`).transaction(v => (v || 0) + reward);
+      await addHistory('Watch Ad', `Watched ${platform} Ad`, reward, 'Completed');
+      await processReferralEarnings(tgUser.id, reward, `${platform} Ad`);
+      await sendAdminNotification(`📺 ${platform} Ad Watched\nUser: ${userState.firstName}\nReward: ${reward} Coins\nTime: ${timeSpent.toFixed(1)}s`);
+      
+      showAlert(`✅ +${reward} Coins earned!`);
+    } else {
+      if (timeSpent < requiredTime) {
+        showAlert(`❌ You must stay for ${requiredTime} seconds to earn coins. Time spent: ${Math.floor(timeSpent)}s`);
       } else {
-        showAlert("❌ Ad failed to load. Please try again later.");
+        showAlert("❌ Ad failed to load. Please try again.");
       }
-      
-      adLocks[platform] = false;
-    };
+    }
+    
+    adLocks[platform] = false;
+    renderAll();
+    renderPremiumAdCard();
   }
 
-  // ========== BONUS TASKS ==========
+  // ========== FIXED BONUS TASKS ==========
   async function loadBonusTasks() {
     let snap = await db.ref('config/bonusTasks').once('value');
     let tasks = [];
@@ -980,8 +980,10 @@
   
   async function renderBonusTasksPage() {
     let tasks = await loadBonusTasks();
-    let userCompletions = (await db.ref(`users/${tgUser.id}/bonusTaskCompletions`).once('value')).val() || {};
-    let userTimers = (await db.ref(`users/${tgUser.id}/bonusTaskTimers`).once('value')).val() || {};
+    let userCompletionsSnap = await db.ref(`users/${tgUser.id}/bonusTaskCompletions`).once('value');
+    let userCompletions = userCompletionsSnap.val() || {};
+    let userTimersSnap = await db.ref(`users/${tgUser.id}/bonusTaskTimers`).once('value');
+    let userTimers = userTimersSnap.val() || {};
     
     let container = document.getElementById('bonus-tasks-container');
     if (!container) return;
@@ -991,23 +993,38 @@
       return;
     }
     
+    tasks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    
+    // Count completed bonus tasks for stats
+    let completedCount = 0;
+    for (let key in userCompletions) {
+      if (userCompletions[key]) completedCount++;
+    }
+    document.getElementById('bonus-tasks-done').innerText = completedCount;
+    
     let html = '';
     for (let task of tasks) {
-      let completed = userCompletions[task.key];
+      let userCompletionsCount = 0;
+      for (let key in userCompletions) {
+        if (userCompletions[key] && userCompletions[key].taskId === task.key) {
+          userCompletionsCount++;
+        }
+      }
+      
+      let isCompleted = userCompletionsCount > 0 && task.userLimit === 1;
       let timer = userTimers[task.key];
-      let userCompletionsCount = Object.values(userCompletions).filter(c => c && c.taskId === task.key).length;
       
       let isGloballyLimited = task.globalLimit > 0 && (task.completions || 0) >= task.globalLimit;
       let isUserLimited = task.userLimit > 0 && userCompletionsCount >= task.userLimit;
       
       let buttonHtml = '';
       
-      if (completed) {
-        buttonHtml = `<button class="bonus-task-btn" disabled>✅ Done</button>`;
-      } else if (isGloballyLimited) {
-        buttonHtml = `<button class="bonus-task-btn" disabled>🔒 Limit Reached</button>`;
+      if (isGloballyLimited) {
+        buttonHtml = `<button class="bonus-task-btn" disabled>🔒 Global Limit</button>`;
       } else if (isUserLimited) {
-        buttonHtml = `<button class="bonus-task-btn" disabled>✅ Completed</button>`;
+        buttonHtml = `<button class="bonus-task-btn" disabled>✅ Limit (${userCompletionsCount}/${task.userLimit})</button>`;
+      } else if (isCompleted) {
+        buttonHtml = `<button class="bonus-task-btn" disabled>✅ Done</button>`;
       } else if (timer && timer.startTime) {
         let elapsed = Date.now() - timer.startTime;
         let taskTime = (task.taskTime || 30) * 1000;
@@ -1018,17 +1035,21 @@
           buttonHtml = `<button class="bonus-task-btn" disabled>⏳ ${formatTime(remaining)}</button>`;
         }
       } else {
-        buttonHtml = `<button class="bonus-task-btn bonus-start-btn" data-key="${task.key}" data-link="${task.link}" data-time="${task.taskTime || 30}">▶ Start</button>`;
+        buttonHtml = `<button class="bonus-task-btn bonus-start-btn" data-key="${task.key}" data-link="${task.link}" data-time="${task.taskTime || 30}" data-name="${escapeHtml(task.name)}">▶ Start</button>`;
       }
       
       html += `
         <div class="bonus-task-card">
-          <img class="bonus-task-img" src="${task.photoUrl}" onerror="this.src='https://via.placeholder.com/60'">
+          <img class="bonus-task-img" src="${task.photoUrl || 'https://via.placeholder.com/60'}" onerror="this.src='https://via.placeholder.com/60'">
           <div class="bonus-task-info">
             <h4>${escapeHtml(task.name)}</h4>
             <p>${escapeHtml(task.description || task.title || '')}</p>
-            <span class="bonus-task-reward"><i class="fas fa-coins"></i> +${task.reward} Coins</span>
-            ${task.userLimit > 1 ? `<span style="margin-left:8px; font-size:0.7rem; opacity:0.6;">${userCompletionsCount}/${task.userLimit}</span>` : ''}
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+              <span class="bonus-task-reward"><i class="fas fa-coins"></i> +${task.reward}</span>
+              <span style="font-size:0.7rem; opacity:0.7;">👤 ${userCompletionsCount}/${task.userLimit || 1}</span>
+              <span style="font-size:0.7rem; opacity:0.7;">🌐 ${task.completions || 0}/${task.globalLimit || '∞'}</span>
+              <span style="font-size:0.7rem; opacity:0.7;">⏱️ ${task.taskTime || 30}s</span>
+            </div>
           </div>
           ${buttonHtml}
         </div>
@@ -1038,42 +1059,86 @@
     
     document.querySelectorAll('.bonus-start-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
-        let key = btn.dataset.key, link = btn.dataset.link, time = parseInt(btn.dataset.time) || 30;
+        let key = btn.dataset.key;
+        let link = btn.dataset.link;
+        let time = parseInt(btn.dataset.time) || 30;
+        let name = btn.dataset.name || 'Task';
         
-        document.getElementById('bonusTaskPopupBody').innerHTML = `
-          <div class="modal-header"><h3>🎁 Bonus Task</h3><span class="close-modal">&times;</span></div>
-          <div style="padding:16px; text-align:center;">
-            <p>You have ${time} seconds to complete the task.</p>
-            <p style="font-size:0.85rem; opacity:0.7; margin:16px 0;">Stay on the external page for the required time to earn your reward.</p>
-            <button id="bonusTaskConfirm" class="action-btn" style="width:100%;">Start Task</button>
-          </div>
-        `;
-        showModal('bonusTaskPopupModal');
-        document.querySelector('#bonusTaskPopupModal .close-modal').onclick = () => hideModal('bonusTaskPopupModal');
+        if (link) {
+          tg.openLink(link);
+        } else {
+          showAlert("No link provided for this task.");
+          return;
+        }
         
-        document.getElementById('bonusTaskConfirm').onclick = () => {
-          hideModal('bonusTaskPopupModal');
-          if (link) tg.openLink(link);
-          
-          (async () => {
-            let startTime = Date.now();
-            await db.ref(`users/${tgUser.id}/bonusTaskTimers/${key}`).set({ startTime });
-            renderBonusTasksPage();
-          })();
-        };
+        let startTime = Date.now();
+        await db.ref(`users/${tgUser.id}/bonusTaskTimers/${key}`).set({ 
+          startTime,
+          taskName: name
+        });
+        
+        renderBonusTasksPage();
+        showAlert(`⏰ Timer started! Return after ${time} seconds to claim.`);
       });
     });
     
     document.querySelectorAll('.bonus-claim-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
-        let key = btn.dataset.key, reward = parseFloat(btn.dataset.reward) || 0;
+        let key = btn.dataset.key;
+        let reward = parseFloat(btn.dataset.reward) || 0;
+        
+        let timerSnap = await db.ref(`users/${tgUser.id}/bonusTaskTimers/${key}`).once('value');
+        let timer = timerSnap.val();
+        
+        if (!timer || !timer.startTime) {
+          showAlert("❌ Timer not found. Please start the task again.");
+          renderBonusTasksPage();
+          return;
+        }
+        
         let tasks = await loadBonusTasks();
         let task = tasks.find(t => t.key === key);
-        if (!task) return;
+        if (!task) {
+          showAlert("❌ Task not found.");
+          return;
+        }
         
-        await db.ref(`users/${tgUser.id}/bonusTaskCompletions/${key}`).set({
-          completed: true, taskId: key, reward: reward, timestamp: Date.now()
+        let elapsed = Date.now() - timer.startTime;
+        let requiredTime = (task.taskTime || 30) * 1000;
+        
+        if (elapsed < requiredTime) {
+          let remaining = Math.ceil((requiredTime - elapsed) / 1000);
+          showAlert(`⏳ Please wait ${formatTime(remaining)} more seconds.`);
+          return;
+        }
+        
+        if (task.globalLimit > 0 && (task.completions || 0) >= task.globalLimit) {
+          showAlert("❌ Global limit reached for this task.");
+          renderBonusTasksPage();
+          return;
+        }
+        
+        let userCompletionsSnap = await db.ref(`users/${tgUser.id}/bonusTaskCompletions`).once('value');
+        let userCompletions = userCompletionsSnap.val() || {};
+        let userCount = 0;
+        for (let k in userCompletions) {
+          if (userCompletions[k] && userCompletions[k].taskId === key) userCount++;
+        }
+        
+        if (task.userLimit > 0 && userCount >= task.userLimit) {
+          showAlert("❌ You have reached the limit for this task.");
+          renderBonusTasksPage();
+          return;
+        }
+        
+        let completionKey = db.ref(`users/${tgUser.id}/bonusTaskCompletions`).push().key;
+        await db.ref(`users/${tgUser.id}/bonusTaskCompletions/${completionKey}`).set({
+          taskId: key,
+          taskName: task.name,
+          reward: reward,
+          timestamp: Date.now()
         });
+        
         await db.ref(`users/${tgUser.id}/bonusTaskTimers/${key}`).remove();
         
         userState.earningWallet = (userState.earningWallet || 0) + reward;
@@ -1238,7 +1303,10 @@
   
   async function moveToBalance() {
     let min = appConfig.minWithdrawBalance || 100;
-    if ((userState.earningWallet || 0) < min) return;
+    if ((userState.earningWallet || 0) < min) {
+      showAlert(`Minimum ${min} coins required to move.`);
+      return;
+    }
     
     let amount = userState.earningWallet;
     await db.ref(`users/${tgUser.id}/balance`).transaction(v => (v||0) + amount);
@@ -1247,12 +1315,24 @@
     userState.balance = (userState.balance || 0) + amount;
     userState.earningWallet = 0;
     
+    await addHistory('Move to Balance', 'Moved from earning wallet', amount, 'Completed');
     renderAll();
     showAlert(`✅ ${amount} Coins moved to main balance!`);
   }
   
   async function loadUserData() {
     let ref = db.ref(`users/${tgUser.id}`), snap = await ref.once('value'), data = snap.val();
+    
+    if (data && data.blocked === true) {
+      document.getElementById('loader-screen').innerHTML = `
+        <div class="device-blocked-message">
+          <i class="fas fa-ban"></i>
+          <h3>Account Blocked</h3>
+          <p>Your account has been blocked. Please contact support for assistance.</p>
+        </div>
+      `;
+      throw new Error("User blocked");
+    }
     
     if (!data) {
       let referralId = captureReferral();
@@ -1263,7 +1343,7 @@
         totalEarned: 0, lifetimeAdCount: 0,
         monetagAdCount: 0, gigapubAdCount: 0, adsgramAdCount: 0, adexiumAdCount: 0,
         lastAdWatchDate: new Date().toISOString().slice(0,10), dailyAdCount: 0,
-        completedTasks: {}, lastCheckInDate: "", checkInStreak: 0,
+        lastCheckInDate: "", checkInStreak: 0,
         timestamp: firebase.database.ServerValue.TIMESTAMP
       };
       
@@ -1275,6 +1355,10 @@
           await db.ref(`users/${referralId}/earningWallet`).transaction(b => (b||0) + bonus);
           await db.ref(`users/${referralId}/referrals`).transaction(r => (r||0) + 1);
           await db.ref(`users/${referralId}/totalEarned`).transaction(v => (v||0) + bonus);
+          await db.ref(`users/${referralId}/history`).push({
+              type: 'Referral Bonus', name: `New referral: ${tgUser.first_name}`, reward: bonus, status: 'Completed',
+              timestamp: firebase.database.ServerValue.TIMESTAMP
+          });
           await sendAdminNotification(`👥 New Referral\nUser: ${tgUser.first_name} joined via ${referralId}\nBonus: ${bonus} Coins`);
         } else {
           await db.ref(`users/${referralId}/referrals`).transaction(r => (r||0) + 1);
@@ -1310,22 +1394,21 @@
     let snap = await db.ref(`deviceLock/${deviceId}`).once('value');
     
     if (snap.val() && snap.val() !== uid) {
-      showAlert("This device is already linked to another account.", () => tg.close());
+      document.getElementById('loader-screen').innerHTML = `
+        <div class="device-blocked-message">
+          <i class="fas fa-exclamation-triangle"></i>
+          <h3>ডিভাইস লক</h3>
+          <p>আপনার ডিভাইসে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। একটি ডিভাইসে শুধুমাত্র একটি অ্যাকাউন্ট ব্যবহার করা যাবে।</p>
+        </div>
+      `;
       throw new Error("Device locked");
     }
     if (!snap.val()) await db.ref(`deviceLock/${deviceId}`).set(uid);
   }
   
-  // Timer for countdowns
   setInterval(() => {
     renderPremiumAdCard();
-    document.querySelectorAll('.countdown-timer').forEach(el => {
-      let end = parseInt(el.dataset.end);
-      if (end) {
-        let rem = Math.max(0, Math.floor((end - Date.now())/1000));
-        el.innerText = formatTime(rem);
-      }
-    });
+    renderBonusTasksPage();
   }, 1000);
   
   async function initApp() {
@@ -1347,6 +1430,17 @@
     let configSnap = await db.ref('config').once('value');
     appConfig = configSnap.val() || {};
     appConfig.adminChatId = appConfig.adminChatId || '8705098472';
+    
+    if (!appConfig.botToken || !appConfig.botUsername) {
+      document.getElementById('loader-screen').innerHTML = `
+        <div style="text-align:center; padding:40px;">
+          <i class="fas fa-exclamation-triangle" style="font-size:3rem; color:#F59E0B;"></i>
+          <h3 style="margin-top:20px;">Setup Required</h3>
+          <p style="margin:20px;">The app is not fully configured yet. Please contact the administrator.</p>
+        </div>
+      `;
+      return;
+    }
     
     await enforceDeviceLock(tgUser.id);
     await loadUserData();
@@ -1398,7 +1492,6 @@
   document.getElementById('wallet-icon').onclick = () => {
     let bdtImg = 'https://img.icons8.com/color/96/bangladesh.png';
     let usdtImg = 'https://img.icons8.com/color/96/us-dollar.png';
-    let historyImg = 'https://img.icons8.com/color/96/history.png';
     
     document.getElementById('wallet-modal-body').innerHTML = `
       <div class="methods-grid-3">
@@ -1410,30 +1503,29 @@
           <img src="${usdtImg}" onerror="this.src='https://via.placeholder.com/60'">
           <p>USDT Withdraw</p>
         </div>
-        <div id="history-card" class="method-card-item">
-          <img src="${historyImg}" onerror="this.src='https://via.placeholder.com/60'">
-          <p>History</p>
-        </div>
       </div>
+      <button id="view-history-btn" class="action-btn" style="width:100%; margin-top:16px;">
+        <i class="fas fa-history"></i> Withdraw History
+      </button>
     `;
     showModal('wallet-modal');
     
     document.getElementById('withdraw-bdt-card').onclick = () => { hideModal('wallet-modal'); startWithdraw('bdt'); };
     document.getElementById('withdraw-usdt-card').onclick = () => { hideModal('wallet-modal'); startWithdraw('usdt'); };
-    document.getElementById('history-card').onclick = () => { hideModal('wallet-modal'); showWithdrawHistory(); };
+    document.getElementById('view-history-btn').onclick = () => { hideModal('wallet-modal'); showWithdrawHistory(); };
     
     document.querySelector('#wallet-modal .close-modal').onclick = () => hideModal('wallet-modal');
   };
   
   document.getElementById('support-top-icon').onclick = () => {
-    showAlert("Support: Contact admin for assistance.");
+    let supportLink = appConfig.supportLink || 'https://t.me/';
+    tg.openLink(supportLink);
   };
   
   window.addEventListener('click', e => {
     if (e.target.classList?.contains('modal-overlay')) e.target.style.display = 'none';
   });
   
-  // Withdraw functions (preserved from original)
   async function startWithdraw(type) {
     let minRef = appConfig.withdrawReferralLimit || 0;
     if ((userState.referrals || 0) < minRef) {
@@ -1506,7 +1598,8 @@
             timestamp: firebase.database.ServerValue.TIMESTAMP, type
           });
           
-          await sendAdminNotification(`💰 Withdrawal Request\nUser: ${userState.firstName}\nAmount: ${coinAmount} Coins`);
+          await addHistory('Withdrawal Request', `${method.name}`, -coinAmount, 'Pending');
+          await sendAdminNotification(`💰 Withdrawal Request\nUser: ${userState.firstName}\nAmount: ${coinAmount} Coins\nMethod: ${method.name}`);
           
           showAlert("✅ Withdraw request submitted!");
           hideModal('withdraw-flow-modal');
@@ -1555,6 +1648,7 @@
         </div>
         <small>${date}</small>
         ${req.status === 'Rejected' && req.rejectReason ? `<p style="color:#EF4444; margin-top:8px;">❌ ${escapeHtml(req.rejectReason)}</p>` : ''}
+        ${req.account ? `<p style="font-size:0.75rem; opacity:0.7; margin-top:5px;">🏦 ${escapeHtml(req.account)}</p>` : ''}
       </div>`;
     });
     
