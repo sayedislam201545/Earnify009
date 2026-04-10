@@ -50,7 +50,6 @@
     .page.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: translateY(0);} }
     
-    /* Ad Platform Tabs */
     .ad-platform-tabs {
       display: flex;
       gap: 6px;
@@ -84,7 +83,6 @@
       box-shadow: 0 4px 12px rgba(231,76,60,0.3);
     }
     
-    /* Premium Ad Card */
     .premium-ad-card {
       background: linear-gradient(145deg, var(--surface), var(--surface));
       border-radius: 28px;
@@ -183,7 +181,6 @@
       transition: width 0.3s;
     }
     
-    /* Bonus Task Card */
     .bonus-task-card {
       background: var(--surface);
       border-radius: 24px;
@@ -245,7 +242,6 @@
       cursor: not-allowed;
     }
     
-    /* Profile Premium */
     .profile-premium-card {
       background: linear-gradient(145deg, var(--surface), var(--surface));
       border-radius: 32px;
@@ -282,7 +278,6 @@
       color: #E74C3C;
     }
     
-    /* Referral Card Premium */
     .referral-premium-card {
       background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
       border-radius: 28px;
@@ -442,7 +437,6 @@
     .modal-container { background: var(--surface); border-radius: 32px; width: 90%; max-width: 400px; max-height: 85vh; overflow-y: auto; padding: 20px; border: 1px solid var(--border); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .close-modal { font-size: 1.5rem; cursor: pointer; }
-    .countdown-timer { font-family: monospace; font-size: 0.9rem; font-weight: bold; color: #E74C3C; }
     
     .methods-grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 15px 0; }
     .method-card-item { text-align: center; background: var(--surface); padding: 15px; border-radius: 24px; cursor: pointer; border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform 0.2s; }
@@ -502,31 +496,24 @@
     </div>
   </div>
   <main>
-    <!-- HOME PAGE -->
     <div id="home-page" class="page active">
       <div class="earning-wallet-card">
         <div><h3><i class="fas fa-coins"></i> Earning Wallet</h3><small>Min 100 to move</small></div>
         <div><p><span id="earning-wallet-balance">0</span> Coins</p><button id="move-to-balance-btn" class="action-btn" style="padding:6px 14px;">Move</button></div>
       </div>
       
-      <!-- Ad Platform Tabs -->
       <div class="ad-platform-tabs" id="ad-platform-tabs"></div>
-      
-      <!-- Premium Ad Card -->
       <div id="premium-ad-card-container"></div>
-      
       <div id="daily-checkin-container"></div>
       <div id="pending-withdraw-banner-container"></div>
     </div>
     
-    <!-- BONUS TASKS PAGE -->
     <div id="bonus-tasks-page" class="page">
       <h3 style="margin-bottom:16px;"><i class="fas fa-gift" style="color:#E74C3C;"></i> Bonus Tasks</h3>
       <p style="margin-bottom:16px; opacity:0.7; font-size:0.85rem;">Complete tasks to earn extra coins!</p>
       <div id="bonus-tasks-container"></div>
     </div>
     
-    <!-- PROFILE PAGE -->
     <div id="profile-page" class="page">
       <div class="profile-premium-card">
         <img id="profile-photo-large" class="profile-premium-avatar" src="https://via.placeholder.com/110">
@@ -549,7 +536,6 @@
     </div>
   </main>
   
-  <!-- BOTTOM NAVIGATION -->
   <nav class="bottom-nav">
     <button class="nav-btn" data-page="bonus-tasks-page"><i class="fas fa-gift"></i><span>Bonus</span></button>
     <button class="nav-btn active home-nav-btn" data-page="home-page"><div class="home-icon-wrapper"><i class="fas fa-home"></i></div><span>Home</span></button>
@@ -557,7 +543,6 @@
   </nav>
 </div>
 
-<!-- MODALS -->
 <div id="wallet-modal" class="modal-overlay">
   <div class="modal-container">
     <div class="modal-header"><h3>💰 Wallet</h3><span class="close-modal">&times;</span></div>
@@ -581,37 +566,16 @@
   let userState = {};
   let tgUser = {};
   
-  // Ad tracking state
   let adCounts = { monetag: 0, gigapub: 0, adsgram: 0, adexium: 0 };
   let breakEnds = { monetag: 0, gigapub: 0, adsgram: 0, adexium: 0 };
   let adLocks = { monetag: false, gigapub: false, adsgram: false, adexium: false };
   let adStartTime = {};
   let selectedAdPlatform = 'monetag';
   
-  // Helper functions
-  function formatTime(sec){ 
-    let m = Math.floor(sec/60), s = sec%60; 
-    return `${m}:${s<10?'0':''}${s}`; 
-  }
-  
-  function formatSeconds(sec){ 
-    let h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60; 
-    return `${h}h ${m}m ${s}s`; 
-  }
-  
-  function escapeHtml(s){ 
-    return String(s||'').replace(/[&<>]/g, m=> ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); 
-  }
-  
-  function showModal(id){ 
-    let el = document.getElementById(id); 
-    if(el) el.style.display = 'flex'; 
-  }
-  
-  function hideModal(id){ 
-    let el = document.getElementById(id); 
-    if(el) el.style.display = 'none'; 
-  }
+  function formatTime(sec){ let m = Math.floor(sec/60), s = sec%60; return `${m}:${s<10?'0':''}${s}`; }
+  function escapeHtml(s){ return String(s||'').replace(/[&<>]/g, m=> ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); }
+  function showModal(id){ let el = document.getElementById(id); if(el) el.style.display = 'flex'; }
+  function hideModal(id){ let el = document.getElementById(id); if(el) el.style.display = 'none'; }
   
   function showAlert(msg, cb){ 
     let body = document.getElementById('global-popup-body'); 
@@ -635,8 +599,7 @@
     if(!botToken || !chatId) return;
     try { 
       await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, { 
-        method:'POST', 
-        headers:{'Content-Type':'application/json'}, 
+        method:'POST', headers:{'Content-Type':'application/json'}, 
         body:JSON.stringify({ chat_id:chatId, text:msg }) 
       }); 
     } catch(e) {}
@@ -654,26 +617,30 @@
     if(commission <= 0) return;
     await db.ref(`users/${referrerId}/earningWallet`).transaction(v => (v||0) + commission);
     await db.ref(`users/${referrerId}/history`).push({
-        type: 'Referral Commission', 
-        name: `Commission from ${user.firstName}`, 
-        reward: commission, 
-        status: 'Completed',
+        type: 'Referral Commission', name: `Commission from ${user.firstName}`, reward: commission, status: 'Completed',
         timestamp: firebase.database.ServerValue.TIMESTAMP
     });
     await sendAdminNotification(`💰 Referral Commission\n👤 From: ${user.firstName}\n🎁 Earned: ${earnedAmount} Coins\n📈 Commission: ${commission} Coins`);
   }
 
-  // ========== REFERRAL CAPTURE ==========
+  // FIX: Proper referral capture from multiple sources
   function captureReferral() {
+    // Check Telegram start_param
     let startParam = tg.initDataUnsafe?.start_param;
     if(startParam && !isNaN(startParam) && startParam !== String(tgUser.id)) return startParam;
+    
+    // Check URL parameters
     const urlParams = new URLSearchParams(window.location.search);
     const ref = urlParams.get('ref');
     if(ref && !isNaN(ref) && ref !== String(tgUser.id)) return ref;
+    
+    // Check start parameter from URL
+    const startFromUrl = urlParams.get('start');
+    if(startFromUrl && !isNaN(startFromUrl) && startFromUrl !== String(tgUser.id)) return startFromUrl;
+    
     return null;
   }
 
-  // ========== FIXED AD SYSTEM (NO POPUP, TIMER VALIDATION) ==========
   let monetagLoaded = false;
   let gigapubLoaded = false;
   
@@ -693,10 +660,7 @@
     initMonetag(zoneId);
     for(let i = 0; i < 15; i++) {
       let fn = window[`show_${zoneId}`];
-      if(typeof fn === 'function') {
-        await fn();
-        return true;
-      }
+      if(typeof fn === 'function') { await fn(); return true; }
       await new Promise(r => setTimeout(r, 500));
     }
     return false;
@@ -716,10 +680,7 @@
         await new Promise(r => setTimeout(r, 500));
       }
     }
-    if(window.showGiga) {
-      await window.showGiga();
-      return true;
-    }
+    if(window.showGiga) { await window.showGiga(); return true; }
     return false;
   }
   
@@ -768,8 +729,7 @@
     
     const platformConfigs = {
       monetag: {
-        name: 'Monetag Ads',
-        description: 'Watch short videos to earn coins',
+        name: 'Monetag Ads', description: 'Watch short videos to earn coins',
         photo: appConfig.monetagPhoto || 'https://img.icons8.com/color/96/play--v1.png',
         reward: parseFloat(appConfig.monetagReward) || 10,
         dailyLimit: parseInt(appConfig.monetagDailyLimit) || 25,
@@ -778,8 +738,7 @@
         enabled: adSettings.monetagEnabled !== false
       },
       gigapub: {
-        name: 'Gigapub Ads',
-        description: 'Play and earn with interactive ads',
+        name: 'Gigapub Ads', description: 'Play and earn with interactive ads',
         photo: appConfig.gigapubPhoto || 'https://img.icons8.com/color/96/play--v1.png',
         reward: parseFloat(appConfig.gigapubReward) || 10,
         dailyLimit: parseInt(appConfig.gigapubDailyLimit) || 25,
@@ -788,8 +747,7 @@
         enabled: adSettings.gigapubEnabled !== false
       },
       adsgram: {
-        name: 'Adsgram.ai',
-        description: 'Earn by viewing premium advertisements',
+        name: 'Adsgram.ai', description: 'Earn by viewing premium advertisements',
         photo: appConfig.adsgramPhoto || 'https://img.icons8.com/color/96/ad.png',
         reward: parseFloat(appConfig.adsgramReward) || 10,
         dailyLimit: parseInt(appConfig.adsgramDailyLimit) || 25,
@@ -798,8 +756,7 @@
         enabled: adSettings.adsgramEnabled !== false
       },
       adexium: {
-        name: 'Adexium',
-        description: 'High-quality video advertisements',
+        name: 'Adexium', description: 'High-quality video advertisements',
         photo: appConfig.adexiumPhoto || 'https://img.icons8.com/color/96/commercial.png',
         reward: parseFloat(appConfig.adexiumReward) || 10,
         dailyLimit: parseInt(appConfig.adexiumDailyLimit) || 25,
@@ -821,12 +778,8 @@
     let buttonText = '▶ Watch Ad';
     let buttonDisabled = watched >= limit || adLocks[selectedAdPlatform] || isBreakActive;
     
-    if (watched >= limit) {
-      buttonText = '✅ Daily Limit Reached';
-    } else if (isBreakActive) {
-      const remaining = Math.ceil((breakEnd - Date.now()) / 1000);
-      buttonText = `⏳ Wait ${formatTime(remaining)}`;
-    }
+    if (watched >= limit) buttonText = '✅ Daily Limit Reached';
+    else if (isBreakActive) buttonText = `⏳ Wait ${formatTime(Math.ceil((breakEnd - Date.now())/1000))}`;
     
     let html = `
       <div class="premium-ad-card">
@@ -837,100 +790,47 @@
             <p>${escapeHtml(config.description)}</p>
           </div>
         </div>
-        <div class="ad-reward-badge">
-          <i class="fas fa-coins"></i> +${config.reward} Coins per ad
-        </div>
-        <button class="ad-watch-btn" id="watch-ad-btn" ${buttonDisabled ? 'disabled' : ''}>
-          ${buttonText}
-        </button>
-        <div class="ad-progress-bar">
-          <div class="ad-progress-fill" style="width:${progress}%;"></div>
-        </div>
+        <div class="ad-reward-badge"><i class="fas fa-coins"></i> +${config.reward} Coins per ad</div>
+        <button class="ad-watch-btn" id="watch-ad-btn" ${buttonDisabled ? 'disabled' : ''}>${buttonText}</button>
+        <div class="ad-progress-bar"><div class="ad-progress-fill" style="width:${progress}%;"></div></div>
         <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.75rem; opacity:0.7;">
-          <span>📊 ${watched}/${limit} watched</span>
-          <span>🎯 Daily Limit</span>
+          <span>📊 ${watched}/${limit} watched</span><span>🎯 Daily Limit</span>
         </div>
-        ${isBreakActive ? `<div class="ad-timer"><i class="fas fa-hourglass-half"></i> Break active: ${formatTime(Math.ceil((breakEnd - Date.now())/1000))} remaining</div>` : ''}
+        ${isBreakActive ? `<div class="ad-timer"><i class="fas fa-hourglass-half"></i> Break: ${formatTime(Math.ceil((breakEnd - Date.now())/1000))}</div>` : ''}
       </div>
     `;
-    
     container.innerHTML = html;
     
-    const watchBtn = document.getElementById('watch-ad-btn');
-    if (watchBtn) {
-      watchBtn.addEventListener('click', () => handleAdWatch(selectedAdPlatform));
-    }
+    document.getElementById('watch-ad-btn')?.addEventListener('click', () => handleAdWatch(selectedAdPlatform));
   }
   
   async function handleAdWatch(platform) {
-    if (adLocks[platform]) {
-      showAlert("⏳ Please wait, ad is processing...");
-      return;
-    }
+    if (adLocks[platform]) { showAlert("⏳ Please wait..."); return; }
     
     const config = {
-      monetag: {
-        reward: parseFloat(appConfig.monetagReward) || 10,
-        dailyLimit: parseInt(appConfig.monetagDailyLimit) || 25,
-        breakAfter: parseInt(appConfig.monetagBreakAfter) || 5,
-        breakDuration: parseInt(appConfig.monetagBreakDuration) || 300,
-        taskTime: 15
-      },
-      gigapub: {
-        reward: parseFloat(appConfig.gigapubReward) || 10,
-        dailyLimit: parseInt(appConfig.gigapubDailyLimit) || 25,
-        breakAfter: parseInt(appConfig.gigapubBreakAfter) || 5,
-        breakDuration: parseInt(appConfig.gigapubBreakDuration) || 300,
-        taskTime: 15
-      },
-      adsgram: {
-        reward: parseFloat(appConfig.adsgramReward) || 10,
-        dailyLimit: parseInt(appConfig.adsgramDailyLimit) || 25,
-        breakAfter: parseInt(appConfig.adsgramBreakAfter) || 5,
-        breakDuration: parseInt(appConfig.adsgramBreakDuration) || 300,
-        taskTime: 15
-      },
-      adexium: {
-        reward: parseFloat(appConfig.adexiumReward) || 10,
-        dailyLimit: parseInt(appConfig.adexiumDailyLimit) || 25,
-        breakAfter: parseInt(appConfig.adexiumBreakAfter) || 5,
-        breakDuration: parseInt(appConfig.adexiumBreakDuration) || 300,
-        taskTime: 15
-      }
+      monetag: { reward: parseFloat(appConfig.monetagReward) || 10, dailyLimit: parseInt(appConfig.monetagDailyLimit) || 25, breakAfter: parseInt(appConfig.monetagBreakAfter) || 5, breakDuration: parseInt(appConfig.monetagBreakDuration) || 300, taskTime: 15 },
+      gigapub: { reward: parseFloat(appConfig.gigapubReward) || 10, dailyLimit: parseInt(appConfig.gigapubDailyLimit) || 25, breakAfter: parseInt(appConfig.gigapubBreakAfter) || 5, breakDuration: parseInt(appConfig.gigapubBreakDuration) || 300, taskTime: 15 },
+      adsgram: { reward: parseFloat(appConfig.adsgramReward) || 10, dailyLimit: parseInt(appConfig.adsgramDailyLimit) || 25, breakAfter: parseInt(appConfig.adsgramBreakAfter) || 5, breakDuration: parseInt(appConfig.adsgramBreakDuration) || 300, taskTime: 15 },
+      adexium: { reward: parseFloat(appConfig.adexiumReward) || 10, dailyLimit: parseInt(appConfig.adexiumDailyLimit) || 25, breakAfter: parseInt(appConfig.adexiumBreakAfter) || 5, breakDuration: parseInt(appConfig.adexiumBreakDuration) || 300, taskTime: 15 }
     }[platform] || { reward: 10, dailyLimit: 25, breakAfter: 5, breakDuration: 300, taskTime: 15 };
     
     const watched = userState[`${platform}AdCount`] || 0;
-    if (watched >= config.dailyLimit) {
-      showAlert(`Daily ${platform} ad limit reached`);
-      return;
-    }
+    if (watched >= config.dailyLimit) { showAlert(`Daily limit reached`); return; }
     
     adLocks[platform] = true;
     adStartTime[platform] = Date.now();
     
     let success = false;
-    
     try {
       if (platform === 'monetag') success = await runMonetagAd();
       else if (platform === 'gigapub') success = await runGigapubAd();
-      else if (platform === 'adsgram') {
-        showAlert("Adsgram.ai ad would play here.");
-        success = true;
-      }
-      else if (platform === 'adexium') {
-        showAlert("Adexium ad would play here.");
-        success = true;
-      }
-    } catch(e) {
-      console.warn(`${platform} ad failed`, e);
-    }
+      else { showAlert(`${platform} ad would play here.`); success = true; }
+    } catch(e) { console.warn(e); }
     
     const timeSpent = (Date.now() - adStartTime[platform]) / 1000;
-    const requiredTime = config.taskTime;
     
-    if (success && timeSpent >= requiredTime) {
+    if (success && timeSpent >= config.taskTime) {
       const reward = config.reward;
-      
       userState.earningWallet = (userState.earningWallet || 0) + reward;
       userState[`${platform}AdCount`] = (userState[`${platform}AdCount`] || 0) + 1;
       userState.dailyAdCount = (userState.dailyAdCount || 0) + 1;
@@ -938,31 +838,21 @@
       userState.totalEarned = (userState.totalEarned || 0) + reward;
       
       adCounts[platform] = (adCounts[platform] || 0) + 1;
-      if (adCounts[platform] >= config.breakAfter) {
-        breakEnds[platform] = Date.now() + (config.breakDuration * 1000);
-      }
+      if (adCounts[platform] >= config.breakAfter) breakEnds[platform] = Date.now() + (config.breakDuration * 1000);
       
       await db.ref(`users/${tgUser.id}`).update({
-        earningWallet: userState.earningWallet,
-        [`${platform}AdCount`]: userState[`${platform}AdCount`],
-        dailyAdCount: userState.dailyAdCount,
-        lifetimeAdCount: userState.lifetimeAdCount,
-        totalEarned: userState.totalEarned
+        earningWallet: userState.earningWallet, [`${platform}AdCount`]: userState[`${platform}AdCount`],
+        dailyAdCount: userState.dailyAdCount, lifetimeAdCount: userState.lifetimeAdCount, totalEarned: userState.totalEarned
       });
       
       const today = new Date().toISOString().slice(0,10);
       await db.ref(`userEarnings/${tgUser.id}/${today}`).transaction(v => (v || 0) + reward);
       await addHistory('Watch Ad', `Watched ${platform} Ad`, reward, 'Completed');
       await processReferralEarnings(tgUser.id, reward, `${platform} Ad`);
-      await sendAdminNotification(`📺 ${platform} Ad Watched\nUser: ${userState.firstName}\nReward: ${reward} Coins\nTime: ${timeSpent.toFixed(1)}s`);
-      
+      await sendAdminNotification(`📺 ${platform} Ad Watched\nUser: ${userState.firstName}\nReward: ${reward} Coins`);
       showAlert(`✅ +${reward} Coins earned!`);
     } else {
-      if (timeSpent < requiredTime) {
-        showAlert(`❌ You must stay for ${requiredTime} seconds to earn coins. Time spent: ${Math.floor(timeSpent)}s`);
-      } else {
-        showAlert("❌ Ad failed to load. Please try again.");
-      }
+      showAlert(timeSpent < config.taskTime ? `❌ Stay for ${config.taskTime}s. Time: ${Math.floor(timeSpent)}s` : "❌ Ad failed.");
     }
     
     adLocks[platform] = false;
@@ -970,10 +860,11 @@
     renderPremiumAdCard();
   }
 
-  // ========== FIXED BONUS TASKS ==========
+  // ========== FIX: BONUS TASKS SHOW ALL ==========
   async function loadBonusTasks() {
     let snap = await db.ref('config/bonusTasks').once('value');
     let tasks = [];
+    // FIX: Proper iteration
     snap.forEach(c => tasks.push({ key: c.key, ...c.val() }));
     return tasks;
   }
@@ -995,45 +886,31 @@
     
     tasks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     
-    // Count completed bonus tasks for stats
     let completedCount = 0;
-    for (let key in userCompletions) {
-      if (userCompletions[key]) completedCount++;
-    }
+    for (let key in userCompletions) if (userCompletions[key]) completedCount++;
     document.getElementById('bonus-tasks-done').innerText = completedCount;
     
     let html = '';
     for (let task of tasks) {
       let userCompletionsCount = 0;
       for (let key in userCompletions) {
-        if (userCompletions[key] && userCompletions[key].taskId === task.key) {
-          userCompletionsCount++;
-        }
+        if (userCompletions[key] && userCompletions[key].taskId === task.key) userCompletionsCount++;
       }
       
       let isCompleted = userCompletionsCount > 0 && task.userLimit === 1;
       let timer = userTimers[task.key];
-      
       let isGloballyLimited = task.globalLimit > 0 && (task.completions || 0) >= task.globalLimit;
       let isUserLimited = task.userLimit > 0 && userCompletionsCount >= task.userLimit;
       
       let buttonHtml = '';
-      
-      if (isGloballyLimited) {
-        buttonHtml = `<button class="bonus-task-btn" disabled>🔒 Global Limit</button>`;
-      } else if (isUserLimited) {
-        buttonHtml = `<button class="bonus-task-btn" disabled>✅ Limit (${userCompletionsCount}/${task.userLimit})</button>`;
-      } else if (isCompleted) {
-        buttonHtml = `<button class="bonus-task-btn" disabled>✅ Done</button>`;
-      } else if (timer && timer.startTime) {
+      if (isGloballyLimited) buttonHtml = `<button class="bonus-task-btn" disabled>🔒 Global Limit</button>`;
+      else if (isUserLimited) buttonHtml = `<button class="bonus-task-btn" disabled>✅ Limit (${userCompletionsCount}/${task.userLimit})</button>`;
+      else if (isCompleted) buttonHtml = `<button class="bonus-task-btn" disabled>✅ Done</button>`;
+      else if (timer && timer.startTime) {
         let elapsed = Date.now() - timer.startTime;
         let taskTime = (task.taskTime || 30) * 1000;
-        if (elapsed >= taskTime) {
-          buttonHtml = `<button class="bonus-task-btn bonus-claim-btn" data-key="${task.key}" data-reward="${task.reward}">🎁 Claim</button>`;
-        } else {
-          let remaining = Math.ceil((taskTime - elapsed) / 1000);
-          buttonHtml = `<button class="bonus-task-btn" disabled>⏳ ${formatTime(remaining)}</button>`;
-        }
+        if (elapsed >= taskTime) buttonHtml = `<button class="bonus-task-btn bonus-claim-btn" data-key="${task.key}" data-reward="${task.reward}">🎁 Claim</button>`;
+        else buttonHtml = `<button class="bonus-task-btn" disabled>⏳ ${formatTime(Math.ceil((taskTime - elapsed)/1000))}</button>`;
       } else {
         buttonHtml = `<button class="bonus-task-btn bonus-start-btn" data-key="${task.key}" data-link="${task.link}" data-time="${task.taskTime || 30}" data-name="${escapeHtml(task.name)}">▶ Start</button>`;
       }
@@ -1059,96 +936,45 @@
     
     document.querySelectorAll('.bonus-start-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
-        let key = btn.dataset.key;
-        let link = btn.dataset.link;
-        let time = parseInt(btn.dataset.time) || 30;
-        let name = btn.dataset.name || 'Task';
+        let key = btn.dataset.key, link = btn.dataset.link, time = parseInt(btn.dataset.time) || 30, name = btn.dataset.name || 'Task';
+        if (link) tg.openLink(link);
+        else { showAlert("No link provided."); return; }
         
-        if (link) {
-          tg.openLink(link);
-        } else {
-          showAlert("No link provided for this task.");
-          return;
-        }
-        
-        let startTime = Date.now();
-        await db.ref(`users/${tgUser.id}/bonusTaskTimers/${key}`).set({ 
-          startTime,
-          taskName: name
-        });
-        
+        await db.ref(`users/${tgUser.id}/bonusTaskTimers/${key}`).set({ startTime: Date.now(), taskName: name });
         renderBonusTasksPage();
-        showAlert(`⏰ Timer started! Return after ${time} seconds to claim.`);
+        showAlert(`⏰ Timer started! Return after ${time} seconds.`);
       });
     });
     
     document.querySelectorAll('.bonus-claim-btn').forEach(btn => {
       btn.addEventListener('click', async (e) => {
-        let key = btn.dataset.key;
-        let reward = parseFloat(btn.dataset.reward) || 0;
-        
+        let key = btn.dataset.key, reward = parseFloat(btn.dataset.reward) || 0;
         let timerSnap = await db.ref(`users/${tgUser.id}/bonusTaskTimers/${key}`).once('value');
         let timer = timerSnap.val();
-        
-        if (!timer || !timer.startTime) {
-          showAlert("❌ Timer not found. Please start the task again.");
-          renderBonusTasksPage();
-          return;
-        }
+        if (!timer) { showAlert("❌ Timer not found."); renderBonusTasksPage(); return; }
         
         let tasks = await loadBonusTasks();
         let task = tasks.find(t => t.key === key);
-        if (!task) {
-          showAlert("❌ Task not found.");
-          return;
-        }
+        if (!task) { showAlert("❌ Task not found."); return; }
         
         let elapsed = Date.now() - timer.startTime;
         let requiredTime = (task.taskTime || 30) * 1000;
-        
-        if (elapsed < requiredTime) {
-          let remaining = Math.ceil((requiredTime - elapsed) / 1000);
-          showAlert(`⏳ Please wait ${formatTime(remaining)} more seconds.`);
-          return;
-        }
-        
-        if (task.globalLimit > 0 && (task.completions || 0) >= task.globalLimit) {
-          showAlert("❌ Global limit reached for this task.");
-          renderBonusTasksPage();
-          return;
-        }
+        if (elapsed < requiredTime) { showAlert(`⏳ Wait ${formatTime(Math.ceil((requiredTime - elapsed)/1000))}`); return; }
+        if (task.globalLimit > 0 && (task.completions || 0) >= task.globalLimit) { showAlert("❌ Global limit reached."); renderBonusTasksPage(); return; }
         
         let userCompletionsSnap = await db.ref(`users/${tgUser.id}/bonusTaskCompletions`).once('value');
         let userCompletions = userCompletionsSnap.val() || {};
         let userCount = 0;
-        for (let k in userCompletions) {
-          if (userCompletions[k] && userCompletions[k].taskId === key) userCount++;
-        }
-        
-        if (task.userLimit > 0 && userCount >= task.userLimit) {
-          showAlert("❌ You have reached the limit for this task.");
-          renderBonusTasksPage();
-          return;
-        }
+        for (let k in userCompletions) if (userCompletions[k] && userCompletions[k].taskId === key) userCount++;
+        if (task.userLimit > 0 && userCount >= task.userLimit) { showAlert("❌ User limit reached."); renderBonusTasksPage(); return; }
         
         let completionKey = db.ref(`users/${tgUser.id}/bonusTaskCompletions`).push().key;
-        await db.ref(`users/${tgUser.id}/bonusTaskCompletions/${completionKey}`).set({
-          taskId: key,
-          taskName: task.name,
-          reward: reward,
-          timestamp: Date.now()
-        });
-        
+        await db.ref(`users/${tgUser.id}/bonusTaskCompletions/${completionKey}`).set({ taskId: key, taskName: task.name, reward: reward, timestamp: Date.now() });
         await db.ref(`users/${tgUser.id}/bonusTaskTimers/${key}`).remove();
         
         userState.earningWallet = (userState.earningWallet || 0) + reward;
         userState.totalEarned = (userState.totalEarned || 0) + reward;
-        
-        await db.ref(`users/${tgUser.id}`).update({
-          earningWallet: userState.earningWallet,
-          totalEarned: userState.totalEarned
-        });
-        
+        await db.ref(`users/${tgUser.id}`).update({ earningWallet: userState.earningWallet, totalEarned: userState.totalEarned });
         await db.ref(`config/bonusTasks/${key}/completions`).transaction(v => (v || 0) + 1);
         await addHistory('Bonus Task', task.name, reward, 'Completed');
         await processReferralEarnings(tgUser.id, reward, 'Bonus Task');
@@ -1161,7 +987,6 @@
     });
   }
 
-  // ========== RENDER ALL ==========
   function renderAll() {
     document.getElementById('user-photo').src = userState.photoUrl || 'https://via.placeholder.com/44';
     document.getElementById('user-name').innerHTML = `${userState.firstName || ''} ${userState.lastName || ''}`;
@@ -1187,39 +1012,20 @@
   async function renderDailyCheckIn() {
     let container = document.getElementById('daily-checkin-container');
     if (!container) return;
-    
     let today = new Date().toISOString().slice(0,10);
-    if (userState.lastCheckInDate === today) {
-      container.innerHTML = '';
-      return;
-    }
+    if (userState.lastCheckInDate === today) { container.innerHTML = ''; return; }
     
     let streak = (userState.checkInStreak || 0) + 1;
     let reward = appConfig.dailyCheckinReward || 50;
-    
-    container.innerHTML = `
-      <div class="daily-checkin-card">
-        <div><h3>Day ${streak} Check-in</h3><p>${today}</p></div>
-        <button id="start-checkin-btn" class="action-btn">🎁 Claim ${reward} Coins</button>
-      </div>
-    `;
+    container.innerHTML = `<div class="daily-checkin-card"><div><h3>Day ${streak} Check-in</h3><p>${today}</p></div><button id="start-checkin-btn" class="action-btn">🎁 Claim ${reward} Coins</button></div>`;
     
     document.getElementById('start-checkin-btn').onclick = async () => {
-      userState.lastCheckInDate = today;
-      userState.checkInStreak = streak;
+      userState.lastCheckInDate = today; userState.checkInStreak = streak;
       userState.earningWallet = (userState.earningWallet || 0) + reward;
       userState.totalEarned = (userState.totalEarned || 0) + reward;
-      
-      await db.ref(`users/${tgUser.id}`).update({
-        lastCheckInDate: today,
-        checkInStreak: streak,
-        earningWallet: userState.earningWallet,
-        totalEarned: userState.totalEarned
-      });
-      
+      await db.ref(`users/${tgUser.id}`).update({ lastCheckInDate: today, checkInStreak: streak, earningWallet: userState.earningWallet, totalEarned: userState.totalEarned });
       await addHistory('Daily Check-in', `Day ${streak} Reward`, reward, 'Completed');
       await processReferralEarnings(tgUser.id, reward, 'Daily Check-in');
-      
       showAlert(`🎉 +${reward} Coins added!`);
       renderAll();
     };
@@ -1233,69 +1039,37 @@
     if (container) {
       container.innerHTML = `
         <div class="referral-premium-card">
-          <div class="referral-premium-header">
-            <i class="fas fa-gift"></i>
-            <h3>Refer & Earn More!</h3>
-          </div>
+          <div class="referral-premium-header"><i class="fas fa-gift"></i><h3>Refer & Earn More!</h3></div>
           <p style="margin-bottom:12px; font-size:0.85rem;">Share your link and earn ${appConfig.referralPercent || 0}% commission</p>
-          <div class="referral-premium-link-box">
-            <input id="ref-link" value="${link}" readonly>
-            <button id="copy-ref"><i class="fas fa-copy"></i> Copy</button>
-          </div>
+          <div class="referral-premium-link-box"><input id="ref-link" value="${link}" readonly><button id="copy-ref"><i class="fas fa-copy"></i> Copy</button></div>
           <div class="referral-premium-stats">
-            <div class="referral-stat">
-              <div class="value">${userState.referrals || 0}</div>
-              <div class="label">Referrals</div>
-            </div>
-            <div class="referral-stat">
-              <div class="value">${appConfig.referralPercent || 0}%</div>
-              <div class="label">Commission</div>
-            </div>
-            <div class="referral-stat">
-              <div class="value">${appConfig.referralBonus || 100}</div>
-              <div class="label">Bonus</div>
-            </div>
+            <div class="referral-stat"><div class="value">${userState.referrals || 0}</div><div class="label">Referrals</div></div>
+            <div class="referral-stat"><div class="value">${appConfig.referralPercent || 0}%</div><div class="label">Commission</div></div>
+            <div class="referral-stat"><div class="value">${appConfig.referralBonus || 100}</div><div class="label">Bonus</div></div>
           </div>
         </div>
       `;
-      
-      document.getElementById('copy-ref').onclick = () => {
-        navigator.clipboard.writeText(link);
-        showAlert("✅ Referral link copied!");
-      };
+      document.getElementById('copy-ref').onclick = () => { navigator.clipboard.writeText(link); showAlert("✅ Referral link copied!"); };
     }
   }
   
   async function renderPendingWithdrawBanner() {
     let container = document.getElementById('pending-withdraw-banner-container');
     if (!container) return;
-    
     let pendingSnap = await db.ref('withdrawals/pending').orderByChild('userId').equalTo(tgUser.id).once('value');
-    let pending = [];
-    pendingSnap.forEach(p => pending.push(p.val()));
-    
-    if (pending.length === 0) {
-      container.innerHTML = '';
-      return;
-    }
+    let pending = []; pendingSnap.forEach(p => pending.push(p.val()));
+    if (pending.length === 0) { container.innerHTML = ''; return; }
     
     let req = pending[0];
-    let config = appConfig;
-    let rate = req.type === 'bdt' ? (config.coinToBDT || 0.5) : (config.coinToUSDT || 0.004);
-    let fiatAmount = (req.amount * rate).toFixed(2);
-    let currency = req.type === 'bdt' ? 'BDT' : 'USDT';
+    let rate = req.type === 'bdt' ? (appConfig.coinToBDT || 0.5) : (appConfig.coinToUSDT || 0.004);
+    let fiatAmount = (req.amount * rate).toFixed(2), currency = req.type === 'bdt' ? 'BDT' : 'USDT';
     
     container.innerHTML = `
       <div class="pending-withdraw-banner">
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
-          <i class="fas fa-hourglass-half" style="font-size:1.5rem; color:#F59E0B;"></i>
-          <h4 style="color:#92400E;">Withdrawal Pending</h4>
-        </div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;"><i class="fas fa-hourglass-half" style="font-size:1.5rem; color:#F59E0B;"></i><h4 style="color:#92400E;">Withdrawal Pending</h4></div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.85rem;">
-          <div><strong>Amount:</strong> ${req.amount} Coins</div>
-          <div><strong>Value:</strong> ${fiatAmount} ${currency}</div>
-          <div><strong>Method:</strong> ${escapeHtml(req.method)}</div>
-          <div><strong>Date:</strong> ${new Date(req.timestamp).toLocaleDateString()}</div>
+          <div><strong>Amount:</strong> ${req.amount} Coins</div><div><strong>Value:</strong> ${fiatAmount} ${currency}</div>
+          <div><strong>Method:</strong> ${escapeHtml(req.method)}</div><div><strong>Date:</strong> ${new Date(req.timestamp).toLocaleDateString()}</div>
         </div>
       </div>
     `;
@@ -1303,34 +1077,22 @@
   
   async function moveToBalance() {
     let min = appConfig.minWithdrawBalance || 100;
-    if ((userState.earningWallet || 0) < min) {
-      showAlert(`Minimum ${min} coins required to move.`);
-      return;
-    }
-    
+    if ((userState.earningWallet || 0) < min) { showAlert(`Minimum ${min} coins required.`); return; }
     let amount = userState.earningWallet;
     await db.ref(`users/${tgUser.id}/balance`).transaction(v => (v||0) + amount);
     await db.ref(`users/${tgUser.id}/earningWallet`).set(0);
-    
     userState.balance = (userState.balance || 0) + amount;
     userState.earningWallet = 0;
-    
     await addHistory('Move to Balance', 'Moved from earning wallet', amount, 'Completed');
     renderAll();
-    showAlert(`✅ ${amount} Coins moved to main balance!`);
+    showAlert(`✅ ${amount} Coins moved!`);
   }
   
   async function loadUserData() {
     let ref = db.ref(`users/${tgUser.id}`), snap = await ref.once('value'), data = snap.val();
     
     if (data && data.blocked === true) {
-      document.getElementById('loader-screen').innerHTML = `
-        <div class="device-blocked-message">
-          <i class="fas fa-ban"></i>
-          <h3>Account Blocked</h3>
-          <p>Your account has been blocked. Please contact support for assistance.</p>
-        </div>
-      `;
+      document.getElementById('loader-screen').innerHTML = `<div class="device-blocked-message"><i class="fas fa-ban"></i><h3>Account Blocked</h3><p>Your account has been blocked.</p></div>`;
       throw new Error("User blocked");
     }
     
@@ -1346,82 +1108,52 @@
         lastCheckInDate: "", checkInStreak: 0,
         timestamp: firebase.database.ServerValue.TIMESTAMP
       };
-      
       await ref.set(data);
       
-      if (referralId && referralId != tgUser.id && appConfig.referralBonus) {
-        let bonus = parseFloat(appConfig.referralBonus);
+      // FIX: Process referral properly
+      if (referralId && referralId != tgUser.id) {
+        let bonus = parseFloat(appConfig.referralBonus) || 0;
         if (bonus > 0) {
           await db.ref(`users/${referralId}/earningWallet`).transaction(b => (b||0) + bonus);
-          await db.ref(`users/${referralId}/referrals`).transaction(r => (r||0) + 1);
           await db.ref(`users/${referralId}/totalEarned`).transaction(v => (v||0) + bonus);
           await db.ref(`users/${referralId}/history`).push({
               type: 'Referral Bonus', name: `New referral: ${tgUser.first_name}`, reward: bonus, status: 'Completed',
               timestamp: firebase.database.ServerValue.TIMESTAMP
           });
-          await sendAdminNotification(`👥 New Referral\nUser: ${tgUser.first_name} joined via ${referralId}\nBonus: ${bonus} Coins`);
-        } else {
-          await db.ref(`users/${referralId}/referrals`).transaction(r => (r||0) + 1);
         }
+        await db.ref(`users/${referralId}/referrals`).transaction(r => (r||0) + 1);
+        await sendAdminNotification(`👥 New Referral\nUser: ${tgUser.first_name} joined via ${referralId}${bonus > 0 ? '\nBonus: ' + bonus + ' Coins' : ''}`);
       }
-      
       await sendAdminNotification(`🆕 New User Joined!\n👤 ${tgUser.first_name}\n🆔 ${tgUser.id}`);
     }
     
     let today = new Date().toISOString().slice(0,10);
     if (data.lastAdWatchDate !== today) {
-      data.dailyAdCount = 0;
-      data.monetagAdCount = 0;
-      data.gigapubAdCount = 0;
-      data.adsgramAdCount = 0;
-      data.adexiumAdCount = 0;
-      await ref.update({
-        dailyAdCount: 0, monetagAdCount: 0, gigapubAdCount: 0,
-        adsgramAdCount: 0, adexiumAdCount: 0, lastAdWatchDate: today
-      });
+      data.dailyAdCount = 0; data.monetagAdCount = 0; data.gigapubAdCount = 0; data.adsgramAdCount = 0; data.adexiumAdCount = 0;
+      await ref.update({ dailyAdCount: 0, monetagAdCount: 0, gigapubAdCount: 0, adsgramAdCount: 0, adexiumAdCount: 0, lastAdWatchDate: today });
     }
-    
     userState = data;
   }
   
   async function enforceDeviceLock(uid) {
     let stored = localStorage.getItem('device_id');
-    if (!stored) {
-      stored = 'dev_' + Date.now() + '_' + Math.random().toString(36);
-      localStorage.setItem('device_id', stored);
-    }
+    if (!stored) { stored = 'dev_' + Date.now() + '_' + Math.random().toString(36); localStorage.setItem('device_id', stored); }
     let deviceId = stored.replace(/[^a-zA-Z0-9_-]/g, '_');
     let snap = await db.ref(`deviceLock/${deviceId}`).once('value');
-    
     if (snap.val() && snap.val() !== uid) {
-      document.getElementById('loader-screen').innerHTML = `
-        <div class="device-blocked-message">
-          <i class="fas fa-exclamation-triangle"></i>
-          <h3>ডিভাইস লক</h3>
-          <p>আপনার ডিভাইসে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। একটি ডিভাইসে শুধুমাত্র একটি অ্যাকাউন্ট ব্যবহার করা যাবে।</p>
-        </div>
-      `;
+      document.getElementById('loader-screen').innerHTML = `<div class="device-blocked-message"><i class="fas fa-exclamation-triangle"></i><h3>ডিভাইস লক</h3><p>আপনার ডিভাইসে ইতিমধ্যে একটি অ্যাকাউন্ট আছে।</p></div>`;
       throw new Error("Device locked");
     }
     if (!snap.val()) await db.ref(`deviceLock/${deviceId}`).set(uid);
   }
   
-  setInterval(() => {
-    renderPremiumAdCard();
-    renderBonusTasksPage();
-  }, 1000);
+  setInterval(() => { renderPremiumAdCard(); renderBonusTasksPage(); }, 1000);
   
   async function initApp() {
-    tg.ready();
-    tg.expand();
-    
+    tg.ready(); tg.expand();
     document.body.className = (tg.colorScheme || 'light') + '-theme';
     tgUser = tg.initDataUnsafe?.user || null;
-    
-    if (!tgUser) {
-      document.getElementById('loader-screen').innerHTML = '<p>Error: Telegram user not found.</p>';
-      return;
-    }
+    if (!tgUser) { document.getElementById('loader-screen').innerHTML = '<p>Error: Telegram user not found.</p>'; return; }
     
     const firebaseConfig = { apiKey: "AIzaSyB03K2JAA4iyBLgAX6Nv9Z0VMGX3qMGqBc", authDomain: "earnify-f3ac8.firebaseapp.com", databaseURL: "https://earnify-f3ac8-default-rtdb.firebaseio.com", projectId: "earnify-f3ac8", storageBucket: "earnify-f3ac8.firebasestorage.app", messagingSenderId: "273672601348", appId: "1:273672601348:web:4d627b5689575857345a51" };
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
@@ -1432,13 +1164,7 @@
     appConfig.adminChatId = appConfig.adminChatId || '8705098472';
     
     if (!appConfig.botToken || !appConfig.botUsername) {
-      document.getElementById('loader-screen').innerHTML = `
-        <div style="text-align:center; padding:40px;">
-          <i class="fas fa-exclamation-triangle" style="font-size:3rem; color:#F59E0B;"></i>
-          <h3 style="margin-top:20px;">Setup Required</h3>
-          <p style="margin:20px;">The app is not fully configured yet. Please contact the administrator.</p>
-        </div>
-      `;
+      document.getElementById('loader-screen').innerHTML = `<div style="text-align:center; padding:40px;"><i class="fas fa-exclamation-triangle" style="font-size:3rem; color:#F59E0B;"></i><h3>Setup Required</h3><p>The app is not fully configured yet.</p></div>`;
       return;
     }
     
@@ -1450,28 +1176,17 @@
     renderAll();
     renderBonusTasksPage();
     
-    setTimeout(() => {
-      document.getElementById('loader-screen').style.display = 'none';
-      document.getElementById('app').style.display = 'block';
-    }, 500);
+    setTimeout(() => { document.getElementById('loader-screen').style.display = 'none'; document.getElementById('app').style.display = 'block'; }, 500);
     
     let sitePopup = appConfig.sitePopup;
     if (sitePopup && (sitePopup.title || sitePopup.description)) {
       let imgHtml = sitePopup.image ? `<img src="${sitePopup.image}" style="max-width:100%; border-radius:16px; margin:10px 0;">` : '';
-      document.getElementById('global-popup-body').innerHTML = `
-        <div style="text-align:center;">
-          <h2>${escapeHtml(sitePopup.title || 'Welcome')}</h2>
-          ${imgHtml}
-          <p>${escapeHtml(sitePopup.description || '')}</p>
-          <button class="action-btn close-modal">Close</button>
-        </div>
-      `;
+      document.getElementById('global-popup-body').innerHTML = `<div style="text-align:center;"><h2>${escapeHtml(sitePopup.title || 'Welcome')}</h2>${imgHtml}<p>${escapeHtml(sitePopup.description || '')}</p><button class="action-btn close-modal">Close</button></div>`;
       showModal('global-popup');
       document.querySelector('#global-popup .close-modal').onclick = () => hideModal('global-popup');
     }
   }
   
-  // Event listeners
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       let pageId = btn.dataset.page;
@@ -1480,7 +1195,6 @@
       document.getElementById(pageId)?.classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      
       if (pageId === 'bonus-tasks-page') renderBonusTasksPage();
       else if (pageId === 'home-page') { renderAdPlatformTabs(); renderPremiumAdCard(); renderDailyCheckIn(); }
       else if (pageId === 'profile-page') renderReferralSection();
@@ -1490,59 +1204,33 @@
   document.getElementById('move-to-balance-btn').onclick = moveToBalance;
   
   document.getElementById('wallet-icon').onclick = () => {
-    let bdtImg = 'https://img.icons8.com/color/96/bangladesh.png';
-    let usdtImg = 'https://img.icons8.com/color/96/us-dollar.png';
-    
+    let bdtImg = 'https://img.icons8.com/color/96/bangladesh.png', usdtImg = 'https://img.icons8.com/color/96/us-dollar.png';
     document.getElementById('wallet-modal-body').innerHTML = `
       <div class="methods-grid-3">
-        <div id="withdraw-bdt-card" class="method-card-item">
-          <img src="${bdtImg}" onerror="this.src='https://via.placeholder.com/60'">
-          <p>BDT Withdraw</p>
-        </div>
-        <div id="withdraw-usdt-card" class="method-card-item">
-          <img src="${usdtImg}" onerror="this.src='https://via.placeholder.com/60'">
-          <p>USDT Withdraw</p>
-        </div>
+        <div id="withdraw-bdt-card" class="method-card-item"><img src="${bdtImg}" onerror="this.src='https://via.placeholder.com/60'"><p>BDT Withdraw</p></div>
+        <div id="withdraw-usdt-card" class="method-card-item"><img src="${usdtImg}" onerror="this.src='https://via.placeholder.com/60'"><p>USDT Withdraw</p></div>
       </div>
-      <button id="view-history-btn" class="action-btn" style="width:100%; margin-top:16px;">
-        <i class="fas fa-history"></i> Withdraw History
-      </button>
+      <button id="view-history-btn" class="action-btn" style="width:100%; margin-top:16px;"><i class="fas fa-history"></i> Withdraw History</button>
     `;
     showModal('wallet-modal');
-    
     document.getElementById('withdraw-bdt-card').onclick = () => { hideModal('wallet-modal'); startWithdraw('bdt'); };
     document.getElementById('withdraw-usdt-card').onclick = () => { hideModal('wallet-modal'); startWithdraw('usdt'); };
     document.getElementById('view-history-btn').onclick = () => { hideModal('wallet-modal'); showWithdrawHistory(); };
-    
     document.querySelector('#wallet-modal .close-modal').onclick = () => hideModal('wallet-modal');
   };
   
-  document.getElementById('support-top-icon').onclick = () => {
-    let supportLink = appConfig.supportLink || 'https://t.me/';
-    tg.openLink(supportLink);
-  };
+  document.getElementById('support-top-icon').onclick = () => { tg.openLink(appConfig.supportLink || 'https://t.me/'); };
   
-  window.addEventListener('click', e => {
-    if (e.target.classList?.contains('modal-overlay')) e.target.style.display = 'none';
-  });
+  window.addEventListener('click', e => { if (e.target.classList?.contains('modal-overlay')) e.target.style.display = 'none'; });
   
   async function startWithdraw(type) {
     let minRef = appConfig.withdrawReferralLimit || 0;
-    if ((userState.referrals || 0) < minRef) {
-      showAlert(`Withdrawal requires at least ${minRef} referrals.`);
-      return;
-    }
-    
+    if ((userState.referrals || 0) < minRef) { showAlert(`Withdrawal requires at least ${minRef} referrals.`); return; }
     let methods = type === 'bdt' ? (appConfig.withdrawBDTMethods || []) : (appConfig.withdrawUSDTMethods || []);
     if (!methods.length) { showAlert("No withdrawal methods available"); return; }
     
     let grid = `<div class="modal-header"><h3>Select ${type.toUpperCase()} Method</h3><span class="close-modal">&times;</span></div><div class="methods-grid-3">`;
-    grid += methods.map((m, i) =>
-      `<div class="method-card-item" data-idx="${i}">
-        <img src="${m.photo}" onerror="this.src='https://via.placeholder.com/70'">
-        <p style="font-size:0.7rem;">${escapeHtml(m.name)}</p>
-      </div>`
-    ).join('') + `</div>`;
+    grid += methods.map((m, i) => `<div class="method-card-item" data-idx="${i}"><img src="${m.photo}" onerror="this.src='https://via.placeholder.com/70'"><p style="font-size:0.7rem;">${escapeHtml(m.name)}</p></div>`).join('') + `</div>`;
     
     document.getElementById('withdraw-flow-container').innerHTML = grid;
     showModal('withdraw-flow-modal');
@@ -1550,42 +1238,23 @@
     
     document.querySelectorAll('.method-card-item[data-idx]').forEach(el => {
       el.addEventListener('click', async () => {
-        let idx = parseInt(el.dataset.idx), method = methods[idx],
-            rate = type === 'bdt' ? (appConfig.coinToBDT || 0.5) : (appConfig.coinToUSDT || 0.004);
-        
-        let formHtml = `
-          <div class="modal-header"><h3>${escapeHtml(method.name)}</h3><span class="close-modal">&times;</span></div>
+        let idx = parseInt(el.dataset.idx), method = methods[idx], rate = type === 'bdt' ? (appConfig.coinToBDT || 0.5) : (appConfig.coinToUSDT || 0.004);
+        let formHtml = `<div class="modal-header"><h3>${escapeHtml(method.name)}</h3><span class="close-modal">&times;</span></div>
           <div style="padding:10px;">
-            <div class="withdraw-form-group">
-              <label>Account Number/Address</label>
-              <input id="acc" placeholder="Enter ${type === 'bdt' ? 'Number' : 'Address'}">
-            </div>
-            <div class="withdraw-form-group">
-              <label>Amount (Coins) - Min: ${method.min || 0}</label>
-              <input type="number" id="coins" min="${method.min || 0}">
-            </div>
+            <div class="withdraw-form-group"><label>Account Number/Address</label><input id="acc" placeholder="Enter ${type === 'bdt' ? 'Number' : 'Address'}"></div>
+            <div class="withdraw-form-group"><label>Amount (Coins) - Min: ${method.min || 0}</label><input type="number" id="coins" min="${method.min || 0}"></div>
             <p>You get: <strong id="fiatVal">0</strong> ${type.toUpperCase()}</p>
             <button id="confirmW" class="action-btn" style="width:100%;">Submit Request</button>
-          </div>
-        `;
-        
+          </div>`;
         document.getElementById('withdraw-flow-container').innerHTML = formHtml;
         document.querySelector('#withdraw-flow-modal .close-modal').onclick = () => hideModal('withdraw-flow-modal');
         
         let coinsInp = document.getElementById('coins');
-        coinsInp.addEventListener('input', () => {
-          let c = parseFloat(coinsInp.value) || 0;
-          document.getElementById('fiatVal').innerText = (c * rate).toFixed(2);
-        });
+        coinsInp.addEventListener('input', () => { document.getElementById('fiatVal').innerText = ((parseFloat(coinsInp.value) || 0) * rate).toFixed(2); });
         
         document.getElementById('confirmW').addEventListener('click', async () => {
-          let account = document.getElementById('acc').value.trim(),
-              coinAmount = parseFloat(coinsInp.value);
-              
-          if (!account || isNaN(coinAmount) || coinAmount < (method.min || 0)) {
-            showAlert(`Minimum ${method.min || 0} coins required`);
-            return;
-          }
+          let account = document.getElementById('acc').value.trim(), coinAmount = parseFloat(coinsInp.value);
+          if (!account || isNaN(coinAmount) || coinAmount < (method.min || 0)) { showAlert(`Minimum ${method.min || 0} coins required`); return; }
           if (coinAmount > userState.balance) { showAlert("Insufficient balance"); return; }
           
           await db.ref(`users/${tgUser.id}/balance`).set(userState.balance - coinAmount);
@@ -1597,16 +1266,11 @@
             method: method.name, account, amount: coinAmount, status: 'pending',
             timestamp: firebase.database.ServerValue.TIMESTAMP, type
           });
-          
           await addHistory('Withdrawal Request', `${method.name}`, -coinAmount, 'Pending');
           await sendAdminNotification(`💰 Withdrawal Request\nUser: ${userState.firstName}\nAmount: ${coinAmount} Coins\nMethod: ${method.name}`);
-          
           showAlert("✅ Withdraw request submitted!");
-          hideModal('withdraw-flow-modal');
-          hideModal('wallet-modal');
-          
-          renderAll();
-          renderPendingWithdrawBanner();
+          hideModal('withdraw-flow-modal'); hideModal('wallet-modal');
+          renderAll(); renderPendingWithdrawBanner();
         });
       });
     });
@@ -1618,40 +1282,26 @@
       db.ref(`withdrawals/completed`).orderByChild('userId').equalTo(tgUser.id).once('value'),
       db.ref(`withdrawals/rejected`).orderByChild('userId').equalTo(tgUser.id).once('value')
     ]);
-    
     let items = [];
     pendingSnap.forEach(r => items.push({ ...r.val(), status: 'Pending' }));
     completedSnap.forEach(r => items.push({ ...r.val(), status: 'Completed' }));
     rejectedSnap.forEach(r => items.push({ ...r.val(), status: 'Rejected' }));
-    
     items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     
     let html = `<div class="modal-header"><h3>📋 Withdraw History</h3><span class="close-modal">&times;</span></div><div style="max-height:70vh; overflow-y:auto;">`;
-    
     if (!items.length) html += "<p style='text-align:center; padding:40px;'>No withdrawal history</p>";
-    
     items.forEach(req => {
-      let date = new Date(req.timestamp).toLocaleString();
-      let statusClass = req.status.toLowerCase();
+      let date = new Date(req.timestamp).toLocaleString(), statusClass = req.status.toLowerCase();
       let rate = req.type === 'bdt' ? (appConfig.coinToBDT || 0.5) : (appConfig.coinToUSDT || 0.004);
-      let fiatAmount = (req.amount * rate).toFixed(2);
-      let currency = req.type === 'bdt' ? 'BDT' : 'USDT';
-      
+      let fiatAmount = (req.amount * rate).toFixed(2), currency = req.type === 'bdt' ? 'BDT' : 'USDT';
       html += `<div class="history-item-premium ${statusClass}">
-        <div style="display:flex; justify-content:space-between;">
-          <strong>${escapeHtml(req.method)}</strong>
-          <span style="font-weight:700;">${req.amount} Coins</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin:8px 0;">
-          <span>💵 ${fiatAmount} ${currency}</span>
-          <span class="status-badge ${statusClass}">${req.status}</span>
-        </div>
+        <div style="display:flex; justify-content:space-between;"><strong>${escapeHtml(req.method)}</strong><span style="font-weight:700;">${req.amount} Coins</span></div>
+        <div style="display:flex; justify-content:space-between; margin:8px 0;"><span>💵 ${fiatAmount} ${currency}</span><span class="status-badge ${statusClass}">${req.status}</span></div>
         <small>${date}</small>
         ${req.status === 'Rejected' && req.rejectReason ? `<p style="color:#EF4444; margin-top:8px;">❌ ${escapeHtml(req.rejectReason)}</p>` : ''}
         ${req.account ? `<p style="font-size:0.75rem; opacity:0.7; margin-top:5px;">🏦 ${escapeHtml(req.account)}</p>` : ''}
       </div>`;
     });
-    
     html += `</div>`;
     document.getElementById('global-popup-body').innerHTML = html;
     showModal('global-popup');
